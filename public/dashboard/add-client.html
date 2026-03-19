@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Añadir o editar cliente">
+    <title>Cliente - Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+    <link rel="stylesheet" href="/css/dashboard.css?v=2">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">Empresa</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li><a href="/dashboard/index.html" class="sidebar-link">📊 Dashboard</a></li>
+                    <li><a href="/dashboard/clients.html" class="sidebar-link">👥 Clientes</a></li>
+                    <li><a href="/dashboard/add-client.html" class="sidebar-link active">➕ Nuevo Cliente</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="sidebar-link">🏠 Volver al sitio</a>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-header">
+                <h1 class="dashboard-title" id="page-title">Nuevo Cliente</h1>
+                <a href="/dashboard/clients.html" class="btn btn-secondary">← Volver</a>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="form-wrapper">
+                    <form id="client-form" novalidate>
+                        <input type="hidden" id="client-id">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Nombre *</label>
+                                <input type="text" id="name" required minlength="2" maxlength="255">
+                                <span class="form-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email *</label>
+                                <input type="email" id="email" required maxlength="255">
+                                <span class="form-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Teléfono</label>
+                                <input type="tel" id="phone" maxlength="50">
+                            </div>
+                            <div class="form-group">
+                                <label for="company">Empresa</label>
+                                <input type="text" id="company" maxlength="255">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notas</label>
+                            <textarea id="notes" rows="4" maxlength="1000"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <a href="/dashboard/clients.html" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary" id="submit-btn">Guardar Cliente</button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/api.js?v=2"></script>
+    <script>
+    (function() {
+        'use strict';
+        
+        var editingId = null;
+        
+        function $(id) { return document.getElementById(id); }
+        
+        function showError(input, msg) {
+            input.classList.add('error');
+            var span = input.parentElement.querySelector('.form-error');
+            if (span) span.textContent = msg;
+        }
+        
+        function clearError(input) {
+            input.classList.remove('error');
+            var span = input.parentElement.querySelector('.form-error');
+            if (span) span.textContent = '';
+        }
+        
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+        
+        function validateForm() {
+            var name = $('name');
+            var email = $('email');
+            var valid = true;
+            
+            document.querySelectorAll('.form-error').forEach(function(e) { e.textContent = ''; });
+            document.querySelectorAll('.error').forEach(function(e) { e.classList.remove('error'); });
+            
+            if (!name.value.trim()) {
+                showError(name, 'El nombre es obligatorio');
+                valid = false;
+            } else if (name.value.trim().length < 2) {
+                showError(name, 'Mínimo 2 caracteres');
+                valid = false;
+            }
+            
+            if (!email.value.trim()) {
+                showError(email, 'El email es obligatorio');
+                valid = false;
+            } else if (!validateEmail(email.value.trim())) {
+                showError(email, 'Email inválido');
+                valid = false;
+            }
+            
+            return valid;
+        }
+        
+        function populateForm(client) {
+            $('client-id').value = client.id;
+            $('name').value = client.name || '';
+            $('email').value = client.email || '';
+            $('phone').value = client.phone || '';
+            $('company').value = client.company || '';
+            $('notes').value = client.notes || '';
+            $('page-title').textContent = 'Editar Cliente';
+            $('submit-btn').textContent = 'Actualizar Cliente';
+            editingId = client.id;
+        }
+        
+        function init() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var idParam = urlParams.get('id');
+            
+            if (idParam) {
+                $('submit-btn').disabled = true;
+                $('submit-btn').textContent = 'Cargando...';
+                
+                getClient(idParam).then(function(data) {
+                    populateForm(data.client);
+                }).catch(function(err) {
+                    alert('Error al cargar: ' + err.message);
+                    window.location.href = '/dashboard/clients.html';
+                }).finally(function() {
+                    $('submit-btn').disabled = false;
+                    $('submit-btn').textContent = 'Guardar Cliente';
+                });
+            }
+            
+            $('client-form').onsubmit = function(e) {
+                e.preventDefault();
+                
+                if (!validateForm()) return;
+                
+                var btn = $('submit-btn');
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+                
+                var data = {
+                    name: $('name').value.trim(),
+                    email: $('email').value.trim(),
+                    phone: $('phone').value.trim() || null,
+                    company: $('company').value.trim() || null,
+                    notes: $('notes').value.trim() || null
+                };
+                
+                var promise = editingId ? updateClient(editingId, data) : createClient(data);
+                
+                promise.then(function() {
+                    window.location.href = '/dashboard/clients.html';
+                }).catch(function(err) {
+                    alert('Error: ' + err.message);
+                }).finally(function() {
+                    btn.disabled = false;
+                    btn.textContent = editingId ? 'Actualizar Cliente' : 'Guardar Cliente';
+                });
+            };
+        }
+        
+        document.addEventListener('DOMContentLoaded', init);
+    })();
+    </script>
+</body>
+</html>

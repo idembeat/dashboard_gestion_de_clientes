@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contacta con nosotros">
+    <title>Contacto - Empresa</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="/" class="logo">Empresa</a>
+            <button class="nav-toggle" aria-label="Abrir menú">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu">
+                <li><a href="/" class="nav-link">Inicio</a></li>
+                <li><a href="/pages/services.html" class="nav-link">Servicios</a></li>
+                <li><a href="/pages/about.html" class="nav-link">Nosotros</a></li>
+                <li><a href="/pages/contact.html" class="nav-link active">Contacto</a></li>
+                <li><a href="/dashboard/index.html" class="nav-link nav-link--cta">Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1 class="page-title">Contacto</h1>
+                <p class="page-subtitle">Estamos aquí para ayudarte</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h2 class="section-title">Información de contacto</h2>
+                        <div class="contact-detail">
+                            <h3>Dirección</h3>
+                            <p>Calle Principal 123<br>28001 Madrid, España</p>
+                        </div>
+                        <div class="contact-detail">
+                            <h3>Teléfono</h3>
+                            <p>+34 912 345 678</p>
+                        </div>
+                        <div class="contact-detail">
+                            <h3>Email</h3>
+                            <p>info@empresa.com</p>
+                        </div>
+                        <div class="contact-detail">
+                            <h3>Horario</h3>
+                            <p>Lunes - Viernes: 9:00 - 18:00</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-wrapper">
+                        <h2 class="section-title">Envíanos un mensaje</h2>
+                        <form id="contact-form" class="contact-form" novalidate>
+                            <div class="form-group">
+                                <label for="name">Nombre completo</label>
+                                <input type="text" id="name" name="name" required minlength="2" maxlength="100">
+                                <span class="form-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Correo electrónico</label>
+                                <input type="email" id="email" name="email" required maxlength="255">
+                                <span class="form-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">Mensaje</label>
+                                <textarea id="message" name="message" rows="5" required minlength="10" maxlength="2000"></textarea>
+                                <span class="form-error"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+                        </form>
+                        <div id="form-success" class="form-success" hidden>
+                            <p>¡Gracias por tu mensaje! Te responderemos pronto.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4 class="footer-title">Empresa</h4>
+                    <p class="footer-text">Soluciones empresariales innovadoras.</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-title">Enlaces</h4>
+                    <ul class="footer-links">
+                        <li><a href="/pages/services.html">Servicios</a></li>
+                        <li><a href="/pages/about.html">Nosotros</a></li>
+                        <li><a href="/pages/contact.html">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-title">Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="/pages/privacy.html">Política de Privacidad</a></li>
+                        <li><a href="/pages/legal.html">Aviso Legal</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Empresa. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/contact.js"></script>
+</body>
+</html>

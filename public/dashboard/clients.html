@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestión de clientes">
+    <title>Clientes - Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+    <link rel="stylesheet" href="/css/dashboard.css?v=2">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">Empresa</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li><a href="/dashboard/index.html" class="sidebar-link">📊 Dashboard</a></li>
+                    <li><a href="/dashboard/clients.html" class="sidebar-link active">👥 Clientes</a></li>
+                    <li><a href="/dashboard/add-client.html" class="sidebar-link">➕ Nuevo Cliente</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="sidebar-link">🏠 Volver al sitio</a>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-header">
+                <h1 class="dashboard-title">Clientes</h1>
+                <a href="/dashboard/add-client.html" class="btn btn-primary">+ Añadir Cliente</a>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Buscar clientes..." class="search-input">
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Empresa</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-tbody">
+                            <tr><td colspan="6" style="text-align:center">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="delete-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
+        <div style="background:white;padding:2rem;border-radius:8px;max-width:400px;text-align:center;">
+            <h3 style="margin:0 0 1rem">¿Eliminar cliente?</h3>
+            <p style="color:#666;margin:0 0 1.5rem">Esta acción no se puede deshacer.</p>
+            <button id="cancel-btn" class="btn btn-secondary" style="margin-right:0.5rem">Cancelar</button>
+            <button id="confirm-btn" class="btn btn-danger">Eliminar</button>
+        </div>
+    </div>
+
+    <script src="/js/api.js?v=2"></script>
+    <script>
+    (function() {
+        'use strict';
+        
+        var clients = [];
+        var deleteId = null;
+        
+        function $ (id) { return document.getElementById(id); }
+        
+        function formatDate(str) {
+            if (!str) return '-';
+            return new Date(str).toLocaleDateString('es-ES');
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            var d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+        
+        function render(data) {
+            var tbody = $('clients-tbody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#666">No hay clientes</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(function(c) {
+                return '<tr>' +
+                    '<td>' + escapeHtml(c.name) + '</td>' +
+                    '<td>' + escapeHtml(c.email) + '</td>' +
+                    '<td>' + (c.phone ? escapeHtml(c.phone) : '-') + '</td>' +
+                    '<td>' + (c.company ? escapeHtml(c.company) : '-') + '</td>' +
+                    '<td>' + formatDate(c.created_at) + '</td>' +
+                    '<td>' +
+                        '<a href="/dashboard/add-client.html?id=' + c.id + '" class="btn btn-secondary btn-icon" style="margin-right:0.25rem">Editar</a>' +
+                        '<button class="btn btn-danger btn-icon btn-delete" data-id="' + c.id + '">Eliminar</button>' +
+                    '</td>' +
+                '</tr>';
+            }).join('');
+            
+            document.querySelectorAll('.btn-delete').forEach(function(btn) {
+                btn.onclick = function() {
+                    deleteId = parseInt(this.getAttribute('data-id'), 10);
+                    $('delete-modal').style.display = 'flex';
+                };
+            });
+        }
+        
+        function loadClients() {
+            getClients().then(function(data) {
+                clients = data.clients || [];
+                render(clients);
+            }).catch(function(err) {
+                $('clients-tbody').innerHTML = '<tr><td colspan="6" style="color:red;text-align:center">Error: ' + err.message + '</td></tr>';
+            });
+        }
+        
+        function filter() {
+            var term = $('search-input').value.toLowerCase().trim();
+            if (!term) {
+                render(clients);
+                return;
+            }
+            var filtered = clients.filter(function(c) {
+                return (c.name && c.name.toLowerCase().includes(term)) ||
+                       (c.email && c.email.toLowerCase().includes(term)) ||
+                       (c.company && c.company.toLowerCase().includes(term));
+            });
+            render(filtered);
+        }
+        
+        function hideModal() {
+            deleteId = null;
+            $('delete-modal').style.display = 'none';
+        }
+        
+        function doDelete() {
+            if (!deleteId) return;
+            $('confirm-btn').disabled = true;
+            $('confirm-btn').textContent = 'Eliminando...';
+            
+            deleteClient(deleteId).then(function() {
+                hideModal();
+                loadClients();
+            }).catch(function(err) {
+                alert('Error: ' + err.message);
+            }).finally(function() {
+                $('confirm-btn').disabled = false;
+                $('confirm-btn').textContent = 'Eliminar';
+            });
+        }
+        
+        function init() {
+            loadClients();
+            
+            $('search-input').oninput = filter;
+            $('cancel-btn').onclick = hideModal;
+            $('confirm-btn').onclick = doDelete;
+            
+            $('delete-modal').onclick = function(e) {
+                if (e.target === this) hideModal();
+            };
+            
+            document.onkeydown = function(e) {
+                if (e.key === 'Escape' && $('delete-modal').style.display !== 'none') {
+                    hideModal();
+                }
+            };
+        }
+        
+        document.addEventListener('DOMContentLoaded', init);
+    })();
+    </script>
+</body>
+</html>
